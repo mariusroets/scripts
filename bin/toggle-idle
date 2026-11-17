@@ -1,0 +1,19 @@
+#!/bin/bash
+
+current_status=$(omarchy toggle idle status | jq ".enabled")
+day=$(date +%A)
+hour=$(date +%k)
+
+
+if [[ "$day" == "Tuesday" || "$day" == "Wednesday" ]] && (( hour >= 7 && hour <= 16 )); then
+    if [[ "$current_status" != "true" ]]; then
+        echo "Disabling idle detection"
+        omarchy toggle idle stay-awake
+    fi
+else
+    if [[ "$current_status" != "false" ]]; then
+        echo "Enabling idle detection"
+        omarchy toggle idle allow-idle
+    fi
+fi
+
