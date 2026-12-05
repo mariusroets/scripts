@@ -26,7 +26,16 @@ vim.api.nvim_create_user_command("Compile",
     {})
 
 local function oracle_get_ddl(opts)
-    sql.oracle_get_ddl(opts.fargs[1], opts.fargs[2], opts.fargs[3], opts.fargs[4])
+    -- Object types can contain spaces (e.g. "package body"), and nargs="*"
+    -- splits on whitespace. So: first = db, last two = owner/object,
+    -- everything in between = object type.
+    local a = opts.fargs
+    if #a < 4 then
+        vim.notify("Usage: OracleGetDDL <db> <object type> <owner> <object>", vim.log.levels.ERROR)
+        return
+    end
+    local obj_type = table.concat(a, " ", 2, #a - 2)
+    sql.oracle_get_ddl(a[1], obj_type, a[#a - 1], a[#a])
 end
 vim.api.nvim_create_user_command('OracleCompare', sql.get_and_diff_ddl, {nargs = 1, desc = "Params: <database name>"})
 vim.api.nvim_create_user_command('OracleGetDDL', oracle_get_ddl, {nargs = "*", desc = "Params: <database name> <object type> <owner> <object>"})
